@@ -1,0 +1,1 @@
+"Day 2: dict = one record with keys, list = many records by position, functions take inputs and return a result." 
