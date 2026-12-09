@@ -1,5 +1,5 @@
 from fastapi import FastAPI 
-
+from helpers import percent_funded
 app=FastAPI()
 campaign1 = {"id":1,"title": "Clean Water Project", "goal": 50000, "raised": 60000}
 campaign2= {"id":2,"title": "library","goal":100000,"raised":12500}
@@ -15,3 +15,25 @@ def status():
 @app.get("/campaigns")
 def list_campaigns():
     return campaigns
+
+@app.get("/campaigns/stats")
+def campaign_stats():
+    total_goal=0
+    total_raised=0
+
+    for c in campaigns:
+        total_goal=total_goal + c["goal"]
+        total_raised=total_raised+ c["raised"]
+
+    try:
+        funded_percent = percent_funded(total_goal, total_raised)
+    except ValueError:
+        funded_percent=0.0
+    return {
+        "count":len(campaigns),
+        "total_goal":total_goal,
+        "total_raised" : total_raised,
+        "funded_percent": funded_percent,
+    }
+
+
