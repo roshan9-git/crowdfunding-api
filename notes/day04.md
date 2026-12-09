@@ -1,0 +1,1 @@
+"Day 4: HTTP = method + path + status code; GET reads; tested with browser, /docs, and curl."
