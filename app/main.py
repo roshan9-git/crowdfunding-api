@@ -1,5 +1,6 @@
-from fastapi import FastAPI 
+from fastapi import FastAPI,HTTPException
 from helpers import percent_funded
+
 app=FastAPI()
 campaign1 = {"id":1,"title": "Clean Water Project", "goal": 50000, "raised": 60000}
 campaign2= {"id":2,"title": "library","goal":100000,"raised":12500}
@@ -13,8 +14,12 @@ def status():
     return {"status": "ok"}
 
 @app.get("/campaigns")
-def list_campaigns():
-    return campaigns
+def list_campaigns(min_goal: float=0):
+    result=[]
+    for c in campaigns:
+        if c["goal"]>=min_goal:
+            result.append(c)
+    return result
 
 @app.get("/campaigns/stats")
 def campaign_stats():
@@ -35,5 +40,12 @@ def campaign_stats():
         "total_raised" : total_raised,
         "funded_percent": funded_percent,
     }
+
+@app.get("/campaigns/{campaign_id}")
+def get_campaign(campaign_id: int):
+    for c in campaigns:
+        if c["id"]==campaign_id:
+            return c 
+    raise HTTPException(status_code=404, detail="Campaign not found")
 
 

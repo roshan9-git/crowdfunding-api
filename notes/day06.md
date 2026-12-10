@@ -1,0 +1,1 @@
+"Day 6: path = which item, query = filter; type hints make FastAPI validate input; specific routes go above routes with {placeholders}."
