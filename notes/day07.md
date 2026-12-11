@@ -1,0 +1,1 @@
+"Day 7: a Pydantic model is a form with rules; POST sends data in the body; FastAPI checks it for me."
