@@ -1,10 +1,16 @@
 from fastapi import FastAPI,HTTPException
 from helpers import percent_funded
+from pydantic import BaseModel, Field
 
 app=FastAPI()
 campaign1 = {"id":1,"title": "Clean Water Project", "goal": 50000, "raised": 60000}
 campaign2= {"id":2,"title": "library","goal":100000,"raised":12500}
 campaigns=[campaign1,campaign2, {"id":3,"title": "hospital-fund", "goal": 200000, "raised": 23000}]
+
+class CampaignCreate(BaseModel):
+    title: str = Field(min_length=3)
+    goal:float= Field(gt=0)
+
 @app.get("/")
 def read_root():
     return {"message": "Hello, crowdfunding!"}
@@ -48,4 +54,13 @@ def get_campaign(campaign_id: int):
             return c 
     raise HTTPException(status_code=404, detail="Campaign not found")
 
-
+@app.post("/campaigns", status_code=201)
+def create_campaign(data: CampaignCreate):
+    new_campaign = {
+        "id": len(campaigns) +1,
+        "title": data.title,
+        "goal": data.goal,
+        "raised": 0,
+    }
+    campaigns.append(new_campaign)
+    return new_campaign
