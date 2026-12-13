@@ -56,11 +56,37 @@ def get_campaign(campaign_id: int):
 
 @app.post("/campaigns", status_code=201)
 def create_campaign(data: CampaignCreate):
+    highest=0
+    for c in campaigns:
+        if c['id']>highest:
+            highest=c['id']
+
+    new_id= highest+1
     new_campaign = {
-        "id": len(campaigns) +1,
+        "id": new_id,
         "title": data.title,
         "goal": data.goal,
         "raised": 0,
     }
     campaigns.append(new_campaign)
     return new_campaign
+
+@app.put("/campaigns/{campaign_id}")
+def update_campaign(campaign_id: int ,data: CampaignCreate):
+    for c in campaigns:
+        if c["id"]==campaign_id:
+            c["title"] = data.title 
+            c["goal"] = data.goal
+            return c
+    raise HTTPException(status_code=404, detail="Campaign not found")
+
+@app.delete("/campaigns/{campaign_id}", status_code=204)
+def delete_campaign(campaign_id: int):
+    for c in campaigns:
+        if c["id"] == campaign_id:
+            campaigns.remove(c)
+            return
+    raise HTTPException(status_code=404, detail="Campaign not found")
+
+
+
