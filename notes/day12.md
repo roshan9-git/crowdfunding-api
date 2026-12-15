@@ -1,0 +1,1 @@
+Day 12: a dependency is a helper FastAPI runs before my route; it removes repeated code."

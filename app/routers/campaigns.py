@@ -1,4 +1,4 @@
-from fastapi import APIRouter , HTTPException
+from fastapi import APIRouter , HTTPException , Depends
 from pydantic import BaseModel , Field
 from app.helpers import percent_funded
 
@@ -11,6 +11,12 @@ class CampaignCreate(BaseModel):
 campaign1 = {"id":1,"title": "Clean Water Project", "goal": 50000, "raised": 60000}
 campaign2= {"id":2,"title": "library","goal":100000,"raised":12500}
 campaigns=[campaign1,campaign2, {"id":3,"title": "hospital-fund", "goal": 200000, "raised": 23000}]
+
+def get_campaign_or_404(campaign_id: int):
+    for c in campaigns:
+        if c["id"]==campaign_id:
+            return c
+    raise HTTPException(status_code=404, detail="Campaign not found")
 
 @router.get("")
 def list_campaigns(min_goal: float=0):
@@ -41,11 +47,8 @@ def campaign_stats():
     }
 
 @router.get("/{campaign_id}")
-def get_campaign(campaign_id: int):
-    for c in campaigns:
-        if c["id"]==campaign_id:
-            return c 
-    raise HTTPException(status_code=404, detail="Campaign not found")
+def get_campaign(campaign: dict = Depends(get_campaign_or_404)):
+    return campaign
 
 @router.post("", status_code=201)
 def create_campaign(data: CampaignCreate):
@@ -65,21 +68,16 @@ def create_campaign(data: CampaignCreate):
     return new_campaign
 
 @router.put("/{campaign_id}")
-def update_campaign(campaign_id: int ,data: CampaignCreate):
-    for c in campaigns:
-        if c["id"]==campaign_id:
-            c["title"] = data.title 
-            c["goal"] = data.goal
-            return c
-    raise HTTPException(status_code=404, detail="Campaign not found")
+def update_campaign(
+    data: CampaignCreate, campaign: dict = Depends(get_campaign_or_404)
+):
+    campaign["title"] = data.title
+    campaign["goal"] = data.goal
+    return campaign
 
 @router.delete("/{campaign_id}", status_code=204)
-def delete_campaign(campaign_id: int):
-    for c in campaigns:
-        if c["id"] == campaign_id:
-            campaigns.remove(c)
-            return
-    raise HTTPException(status_code=404, detail="Campaign not found")
-
+def delete_campaign(campaign: dict =Depends(get_campaign_or_404)):
+    campaigns.remove(campaign)
+    return
 
 
